@@ -123,7 +123,7 @@ public class AnalysisOptionsDialogTest extends RevEngMockableHeadedIntegrationTe
     @Test
     public void testSubmittedBinaryConfigForBlob() throws Exception {
         var reService = new GhidraRevengService(new MockApi() {});
-        var program = newX64Program().getProgram();
+        var program = newImportedProgram().getProgram();
         var dialog = RevEngAIAnalysisOptionsDialog.withModelsFromServer(program, reService);
         SwingUtilities.invokeLater(() -> DockingWindowManager.showDialog(null, dialog));
         waitForSwing();
