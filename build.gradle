@@ -69,7 +69,7 @@ dependencies {
 	implementation group: 'com.fifesoft', name: 'rsyntaxtextarea', version: '3.5.2'
 	implementation 'org.commonmark:commonmark:0.24.0'
 	implementation 'org.commonmark:commonmark-ext-gfm-tables:0.24.0'
-    implementation('ai.reveng:sdk:4.77.1')
+    implementation('ai.reveng:sdk:4.79.0')
 	testImplementation('junit:junit:4.13.1')
 	testRuntimeOnly("org.junit.vintage:junit-vintage-engine:5.8.2")
 	// Version comes from the junit-bom pulled in by junit-vintage-engine.
@@ -101,7 +101,17 @@ tasks.register('pruneStaleJars', Delete) {
 }
 copyDependencies.dependsOn pruneStaleJars
 
+// Ghidra < 12.1 loads its own Gson 2.9.0 ahead of the plugin's. Tests rerun the data-type reader
+// against it to catch code that only works on newer Gson (e.g. reflective record binding).
+configurations {
+	ghidraGson
+}
+dependencies {
+	ghidraGson 'com.google.code.gson:gson:2.9.0'
+}
+
 test {
+    systemProperty 'reveng.test.gson29', configurations.ghidraGson.singleFile.path
 	maxParallelForks = 3
 	useJUnitPlatform()
     jvmArgs '--add-exports=java.desktop/sun.awt=ALL-UNNAMED'

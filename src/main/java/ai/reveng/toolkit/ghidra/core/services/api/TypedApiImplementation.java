@@ -442,7 +442,7 @@ public class TypedApiImplementation implements TypedApiInterface {
             // POST /v3/functions/{function_id}/ai-decompilation
             // The context_aware flag was removed from the API with no replacement; temperature is
             // left null so the server applies its own default.
-            var result = functionsAiDecompilationApi.createAiDecompilation(functionID.value(), null, null, null, null, null, null);
+            var result = functionsAiDecompilationApi.createAiDecompilation(functionID.value(), null, null, null, null, null, null, null);
             return Boolean.TRUE.equals(result.getStatus());
         } catch (ApiException e) {
             throw new RuntimeException("Failed to trigger AI decompilation", e);
@@ -554,6 +554,14 @@ public class TypedApiImplementation implements TypedApiInterface {
     public GetTokensResponse getAIDecompilationTokens(FunctionID functionID) throws ApiException {
         // GET /v3/functions/{function_id}/ai-decompilation/tokens
         return functionsAiDecompilationApi.v3GetAiDecompilationTokens(functionID.value());
+    }
+
+    @Override
+    public java.util.Map<String, List<Long>> getAIDecompilationLineAttributions(FunctionID functionID) throws ApiException {
+        // GET /v3/functions/{function_id}/ai-decompilation/line-attributions
+        var data = functionsAiDecompilationApi.v3GetAiDecompilationLineAttributions(functionID.value());
+        var attributions = data == null ? null : data.getDisassemblyLineNumberToAiDecompilationLineNumbers();
+        return attributions == null ? java.util.Map.of() : attributions;
     }
 
     @Override
@@ -770,6 +778,15 @@ public class TypedApiImplementation implements TypedApiInterface {
     public ConfigResponse getConfig() {
         try {
             return this.configApi.getConfig().getData();
+        } catch (ApiException e) {
+            throw new RuntimeException(describeApiException(e), e);
+        }
+    }
+
+    @Override
+    public List<String> getModels() {
+        try {
+            return this.configApi.v3GetModels().getModels();
         } catch (ApiException e) {
             throw new RuntimeException(describeApiException(e), e);
         }
