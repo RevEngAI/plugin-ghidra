@@ -646,7 +646,7 @@ public abstract class AbstractFunctionMatchingDialog extends RevEngDialogCompone
     }
 
     /// Two filters side by side in equal-width columns, top-aligned
-    private static JPanel createFilterRow(JComponent left, JComponent right) {
+    protected static JPanel createFilterRow(JComponent left, JComponent right) {
         JPanel row = new JPanel(new GridLayout(1, 2, 24, 0));
         row.add(topAligned(left));
         row.add(topAligned(right));
