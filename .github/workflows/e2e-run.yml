@@ -1,0 +1,65 @@
+name: e2e-run
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+      ref:
+        required: true
+        type: string
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: ${{ inputs.environment }}
+    concurrency: e2e-${{ inputs.environment }}
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Setup Java
+        uses: actions/setup-java@c1e323688fd81a25caa38c78aa6df2d33d3e20d9 # v4.8.0
+        with:
+          java-version: "21"
+          distribution: temurin
+      - name: Setup Gradle
+        uses: gradle/gradle-build-action@a8f75513eafdebd8141bd1cd4e30fcd194af8dfa # v2.12.0
+
+      - name: Install Ghidra
+        uses: antoniovazquezblanco/setup-ghidra@df83bc5529d1b5d2d06537b25a8e65b36b0fa92f # v2.0.4
+        with:
+          auth_token: ${{ secrets.GITHUB_TOKEN }}
+          version: "12.1.4"
+
+      - name: Precompile slaspec
+        run: $GHIDRA_INSTALL_DIR/support/sleigh $GHIDRA_INSTALL_DIR/Ghidra/Processors/x86/data/languages/x86-64.slaspec
+
+      - name: Join Tailscale
+        if: inputs.environment == 'staging'
+        uses: tailscale/github-action@780049a30b6ff5c378a9e7b389d15ece7a204888 # v4.1.3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          use-cache: "true"
+          tags: tag:ci
+
+      - name: Run e2e tests
+        env:
+          REVENG_API_KEY: ${{ secrets.REVENG_API_KEY }}
+          REVENG_API_URL: ${{ secrets.REVENG_API_URL }}
+          REVENG_PORTAL_URL: ${{ secrets.REVENG_PORTAL_URL }}
+        run: xvfb-run ./gradlew e2eTest
+
+      - name: Notify engineering alerts
+        if: failure()
+        uses: slackapi/slack-github-action@485a9d42d3a73031f12ec201c457e2162c45d02d # v2.0.0
+        env:
+          RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+        with:
+          webhook: ${{ secrets.ENGINEERING_ALERTS_SLACK_WEBHOOK }}
+          webhook-type: incoming-webhook
+          payload: |
+            text: ":rotating_light: Ghidra plugin e2e tests failed on ${{ inputs.environment }}: <${{ env.RUN_URL }}|run ${{ github.run_id }}>"

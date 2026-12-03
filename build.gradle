@@ -110,7 +110,9 @@ dependencies {
 	ghidraGson 'com.google.code.gson:gson:2.9.0'
 }
 
-test {
+def e2eTests = '**/*E2ETest.class'
+
+tasks.withType(Test).configureEach {
     systemProperty 'reveng.test.gson29', configurations.ghidraGson.singleFile.path
 	maxParallelForks = 3
 	useJUnitPlatform()
@@ -137,6 +139,18 @@ test {
         systemProperty 'jdk.serialFilterFactory', filterFactoryClass
     }
 }
+
+test {
+    exclude e2eTests
+}
+
+// Runs against a live API configured by REVENG_API_URL, REVENG_PORTAL_URL and REVENG_API_KEY.
+tasks.register('e2eTest', Test) {
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    include e2eTests
+}
+
 // Ghidra's buildExtension zips the whole project directory, excluding only build output, IDE
 // dotfiles and src/. These paths are development-only and nothing reads them at runtime.
 buildExtension.exclude 'screenshots/**'

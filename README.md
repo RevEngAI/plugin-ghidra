@@ -27,6 +27,7 @@ and use it for Binary Code Similarity to help you Reverse Engineer stripped bina
   - [AI Decompilation](#ai-decompilation)
 - [Contributing](#contributing)
   - [Building from Source](#building-from-source)
+  - [Running Tests](#running-tests)
   - [Reporting Bugs](#reporting-bugs)
     - [Known Issues](#known-issues)
 
@@ -235,6 +236,33 @@ Developing in Eclipse is the prefered method, but it does require some setup on 
 3. Link you project with Ghidra using GhidraDev
 4. Update your classpath to point at `jar`'s in `lib/`
    - Again this can be found in your project `preferences`
+
+### Running tests
+
+Unit and integration tests run offline against a mocked API:
+
+```
+./gradlew -PGHIDRA_INSTALL_DIR=<ghidra_install_dir> test
+```
+
+#### End-to-end tests
+
+End-to-end tests open Ghidra and drive the plugin through its menus and dialogs against a live RevEng.AI API.
+They import `src/test/resources/fdupes`, attach it to an existing analysis, run function matching with debug symbols only,
+and rename one function from its match.
+
+Before running them, [create an analysis](#analysis) of `src/test/resources/fdupes` with your account and wait for it to complete.
+
+```
+export REVENG_API_KEY=<your_api_key>
+export REVENG_API_URL=https://api.reveng.ai
+export REVENG_PORTAL_URL=https://portal.reveng.ai
+./gradlew -PGHIDRA_INSTALL_DIR=<ghidra_install_dir> e2eTest
+```
+
+* The renamed function is restored to its original name at the end of the test.
+* Set `REVENG_E2E_STEP_DELAY_MS` (e.g. `3000`) to pause between steps and watch the test run.
+* On a machine without a display, run Gradle under `xvfb-run`.
 
 ### Reporting Bugs
 
