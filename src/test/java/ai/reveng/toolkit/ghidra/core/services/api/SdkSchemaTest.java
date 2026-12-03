@@ -136,7 +136,7 @@ public class SdkSchemaTest {
         requireMethods(missing, "ai.reveng.model.StartMatchingForFunctionsInputBody",
                 "getFunctionIds", "getResultsPerFunction", "getFilters", "getMinSimilarity");
         requireMethods(missing, "ai.reveng.model.MatchFilters",
-                "getCollectionIds", "getBinaryIds", "getDebugTypes", "getPlatforms", "getArchitectures", "getUserIds");
+                "getCollectionIds", "getBinaryIds", "getDebugTypes", "getDebug", "getIncludeUserDebug", "getPlatforms", "getArchitectures", "getUserIds");
         requireMethods(missing, "ai.reveng.model.ListPublicUsersOutputBody", "getResults");
         requireMethods(missing, "ai.reveng.model.PublicUserBody", "getUserId", "getUsername");
         requireMethods(missing, "ai.reveng.model.GetMatchesOutputBody", "getMatches", "getStatus");
