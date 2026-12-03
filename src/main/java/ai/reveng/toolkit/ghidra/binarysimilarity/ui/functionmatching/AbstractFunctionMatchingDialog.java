@@ -1064,6 +1064,9 @@ public abstract class AbstractFunctionMatchingDialog extends RevEngDialogCompone
                 .map(Integer::longValue).toList());
 
         if (isDebugSymbolsEnabled()) {
+            // Multi-platform models filter on debug/include_user_debug, per-architecture models on debug_types
+            filters.setDebug(true);
+            filters.setIncludeUserDebug(isUserSubmittedDebugSymbolsEnabled());
             var debugTypes = new ArrayList<String>();
             debugTypes.add("SYSTEM");
             if (isUserSubmittedDebugSymbolsEnabled()) {
