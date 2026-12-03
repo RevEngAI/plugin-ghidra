@@ -1776,13 +1776,13 @@ public class GhidraRevengService {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 // Call the actual API endpoint
-                List<BinarySearchResult> results = api.searchBinaries(query, modelName);
+                List<BinarySearchResultBody> results = api.searchBinaries(query, modelName);
 
                 // Convert to SelectableItem objects with both ID and name
                 List<SelectableItem> selectableItems = results.stream()
                         .filter(result -> !result.getBinaryName().trim().isEmpty())
                         .map(result -> new SelectableItem(
-                                result.getAnalysisId(),
+                                Math.toIntExact(result.getAnalysisId()),
                                 result.getBinaryName()
                         ))
                         .collect(Collectors.toList());
