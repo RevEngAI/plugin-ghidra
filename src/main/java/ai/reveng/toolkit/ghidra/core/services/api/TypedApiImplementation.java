@@ -53,7 +53,7 @@ public class TypedApiImplementation implements TypedApiInterface {
 
     private final AnalysesCoreApi analysisCoreApi;
     private final ConfigApi configApi;
-    private final SearchApi searchApi;
+    private final BinariesApi binariesApi;
     private final CollectionsApi collectionsApi;
     private final FunctionsCoreApi functionsCoreApi;
     private final FunctionsRenamingHistoryApi functionsRenamingHistoryApi;
@@ -86,7 +86,7 @@ public class TypedApiImplementation implements TypedApiInterface {
         this.uploadApi = new BinariesApi(uploadClient);
 
         this.analysisCoreApi = new AnalysesCoreApi(apiClient);
-        this.searchApi = new SearchApi(apiClient);
+        this.binariesApi = new BinariesApi(apiClient);
         this.collectionsApi = new CollectionsApi(apiClient);
         this.functionsCoreApi = new FunctionsCoreApi(apiClient);
         this.functionsRenamingHistoryApi = new FunctionsRenamingHistoryApi(apiClient);
@@ -672,8 +672,8 @@ public class TypedApiImplementation implements TypedApiInterface {
     }
 
     @Override
-    public List<BinarySearchResult> searchBinaries(String partialBinaryName, String modelName) throws ApiException {
-        return this.searchApi.searchBinaries(1, 10, partialBinaryName, null, null, modelName, null, null, null).getData().getResults();
+    public List<BinarySearchResultBody> searchBinaries(String partialBinaryName, String modelName) throws ApiException {
+        return this.binariesApi.v3SearchBinaries(partialBinaryName, null, null, modelName, null, null, null, 10L, 0L).getResults();
     }
 
     @Override

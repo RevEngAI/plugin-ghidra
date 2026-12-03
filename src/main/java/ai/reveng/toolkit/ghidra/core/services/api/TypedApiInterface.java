@@ -213,7 +213,7 @@ public interface TypedApiInterface {
         throw new UnsupportedOperationException("searchCollections not implemented yet");
     }
 
-    default List<BinarySearchResult> searchBinaries(String partialCollectionName, String modelName) throws ApiException {
+    default List<BinarySearchResultBody> searchBinaries(String partialCollectionName, String modelName) throws ApiException {
         throw new UnsupportedOperationException("searchBinaries not implemented yet");
     }
 

@@ -32,7 +32,6 @@ public class SdkSchemaTest {
     public void apiClientsExposeMethodsThePluginCalls() {
         Map<String, String[]> apis = new LinkedHashMap<>();
         apis.put("ai.reveng.api.ConfigApi", new String[]{"getConfig", "v3GetModels"});
-        apis.put("ai.reveng.api.SearchApi", new String[]{"searchBinaries"});
         apis.put("ai.reveng.api.CollectionsApi", new String[]{"v3ListCollections"});
         apis.put("ai.reveng.api.AuthenticationUsersApi", new String[]{"v3ListUsers"});
         // The tier gates the private-scope option in the analysis dialog.
@@ -41,7 +40,7 @@ public class SdkSchemaTest {
                 "v3CreateAnalysis", "getAnalysisStatus", "getAnalysisBasicInfo_0",
                 "startAnalysisFunctionMatching", "getAnalysisFunctionMatchingStatus", "getAnalysisFunctionMatches",
                 "v3GetAnalysisLogs", "v3ListAnalyses", "v3GetAnalysisAutoUnstripStatus"});
-        apis.put("ai.reveng.api.BinariesApi", new String[]{"v3UploadFile"});
+        apis.put("ai.reveng.api.BinariesApi", new String[]{"v3UploadFile", "v3SearchBinaries"});
         apis.put("ai.reveng.api.FunctionsCoreApi", new String[]{
                 "startFunctionsMatching", "getFunctionsMatchingStatus", "getFunctionsMatches",
                 "listAnalysisFunctions", "v3CanonicalizeFunctionNames",
@@ -223,9 +222,8 @@ public class SdkSchemaTest {
         requireMethods(missing, "ai.reveng.model.ConfigResponse", "getMaxFileSizeBytes");
 
         // The collection and binary pickers in the matching filters.
-        requireMethods(missing, "ai.reveng.model.BaseResponseBinarySearchResponse", "getData");
-        requireMethods(missing, "ai.reveng.model.BinarySearchResponse", "getResults");
-        requireMethods(missing, "ai.reveng.model.BinarySearchResult", "getAnalysisId", "getBinaryName");
+        requireMethods(missing, "ai.reveng.model.SearchBinariesOutputBody", "getResults");
+        requireMethods(missing, "ai.reveng.model.BinarySearchResultBody", "getAnalysisId", "getBinaryName");
         requireMethods(missing, "ai.reveng.model.ListCollectionsOutputBody", "getResults");
         requireMethods(missing, "ai.reveng.model.CollectionListItemBody", "getCollectionId", "getCollectionName");
 
