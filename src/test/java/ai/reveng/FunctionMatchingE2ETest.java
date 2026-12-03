@@ -11,7 +11,8 @@ import ai.reveng.toolkit.ghidra.plugins.BinarySimilarityPlugin;
 import docking.DefaultActionContext;
 import docking.widgets.table.threaded.ThreadedTableModel;
 import ghidra.app.plugin.core.analysis.AutoAnalysisManager;
-import ghidra.app.util.importer.ProgramLoader;
+import ghidra.app.util.importer.AutoImporter;
+import ghidra.app.util.importer.MessageLog;
 import ghidra.framework.plugintool.PluginTool;
 import ghidra.framework.plugintool.mgr.ServiceManager;
 import ghidra.program.model.listing.Function;
@@ -160,15 +161,11 @@ public class FunctionMatchingE2ETest extends RevEngMockableHeadedIntegrationTest
         return value;
     }
 
+    // ProgramLoader replaces these deprecated calls but does not exist before Ghidra 12.0.
+    @SuppressWarnings("removal")
     private Program importAndAnalyse(File binary) throws Exception {
-        Program program;
-        try (var loaded = ProgramLoader.builder()
-                .source(binary)
-                .project(env.getProject())
-                .monitor(TaskMonitor.DUMMY)
-                .load()) {
-            program = loaded.getPrimaryDomainObject(this);
-        }
+        var program = AutoImporter.importByUsingBestGuess(
+                binary, env.getProject(), "/", this, new MessageLog(), TaskMonitor.DUMMY).getPrimaryDomainObject();
         var analysis = AutoAnalysisManager.getAnalysisManager(program);
         int tx = program.startTransaction("Auto analysis");
         try {
