@@ -59,7 +59,7 @@ jobs:
         env:
           RUN_URL: "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
         with:
-          webhook: ${{ secrets.ENGINEERING_ALERTS_SLACK_WEBHOOK }}
+          webhook: ${{ secrets.PRODUCT_ALERTS_SLACK_WEBHOOK }}
           webhook-type: incoming-webhook
           payload: |
             text: ":rotating_light: Ghidra plugin e2e tests failed on ${{ inputs.environment }}: <${{ env.RUN_URL }}|run ${{ github.run_id }}>"
