@@ -338,6 +338,66 @@ public class FunctionLevelFunctionMatchingDialogTest extends RevEngMockableHeade
     }
 
     @Test
+    public void testDebugSymbolTogglesAreSentAsMatchFilters() throws Exception {
+        var tool = env.getTool();
+
+        var mockApi = new FunctionMatchingMockApi();
+        var service = addMockedService(tool, mockApi);
+
+        env.addPlugin(BinarySimilarityPlugin.class);
+
+        var builder = newX64Program("test_binary");
+        var testFunction = builder.createEmptyFunction("test_function", "0x1000", 50, Undefined.getUndefinedDataType(4));
+
+        var analysedProgram = service.analyse(builder.getProgram(), null, TaskMonitor.DUMMY);
+        env.showTool(analysedProgram.program());
+        waitForSwing();
+
+        FunctionLevelFunctionMatchingDialog dialog = runSwing(() ->
+            new FunctionLevelFunctionMatchingDialog(tool, analysedProgram, basicInfo(service, analysedProgram), testFunction)
+        );
+
+        runSwing(() -> DockingWindowManager.showDialog(null, dialog), false);
+        var foundDialog = waitForDialogComponent(FunctionLevelFunctionMatchingDialog.class);
+
+        waitForCondition(() -> mockApi.lastMatchingRequest != null, "Matching should start when the dialog opens");
+        MatchFilters initialFilters = mockApi.lastMatchingRequest.getFilters();
+        assertNull(initialFilters.getDebug());
+        assertNull(initialFilters.getIncludeUserDebug());
+        waitForTasks();
+
+        JCheckBox debugSymbols = (JCheckBox) getInstanceField("debugSymbolsCheckBox", foundDialog);
+        JCheckBox userSubmitted = (JCheckBox) getInstanceField("userSubmittedDebugSymbolsCheckBox", foundDialog);
+        setToggleButtonSelected(debugSymbols, true);
+
+        waitForMatchingIdle(foundDialog);
+        var firstRequest = mockApi.lastMatchingRequest;
+        pressButton(findButtonByText(foundDialog.getComponent(), "Match Functions"));
+        waitForCondition(() -> mockApi.lastMatchingRequest != firstRequest, "Pressing Match Functions should start a new match");
+        waitForTasks();
+
+        MatchFilters systemOnly = mockApi.lastMatchingRequest.getFilters();
+        assertEquals(Boolean.TRUE, systemOnly.getDebug());
+        assertEquals(Boolean.FALSE, systemOnly.getIncludeUserDebug());
+        assertEquals(List.of("SYSTEM"), systemOnly.getDebugTypes());
+
+        setToggleButtonSelected(userSubmitted, true);
+        waitForMatchingIdle(foundDialog);
+        var secondRequest = mockApi.lastMatchingRequest;
+        pressButton(findButtonByText(foundDialog.getComponent(), "Match Functions"));
+        waitForCondition(() -> mockApi.lastMatchingRequest != secondRequest, "Pressing Match Functions should start a new match");
+        waitForTasks();
+
+        MatchFilters withUser = mockApi.lastMatchingRequest.getFilters();
+        assertEquals(Boolean.TRUE, withUser.getDebug());
+        assertEquals(Boolean.TRUE, withUser.getIncludeUserDebug());
+        assertEquals(List.of("SYSTEM", "USER"), withUser.getDebugTypes());
+
+        close(foundDialog);
+        waitForSwing();
+    }
+
+    @Test
     public void testClickMatchButtonPopulatesResultsTable() throws Exception {
         var tool = env.getTool();
 
