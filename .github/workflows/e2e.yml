@@ -1,0 +1,33 @@
+name: e2e
+
+on:
+  schedule:
+    # Times are UTC.
+    - cron: "17 6-21 * * 1-5"
+    - cron: "17 7 * * 2"
+  workflow_dispatch:
+    inputs:
+      environment:
+        type: choice
+        options: [staging, production]
+
+jobs:
+  staging:
+    if: >-
+      github.repository == 'RevEngAI/plugin-ghidra' &&
+      (github.event.schedule == '17 6-21 * * 1-5' || inputs.environment == 'staging')
+    uses: ./.github/workflows/e2e-run.yml
+    with:
+      environment: staging
+      ref: staging
+    secrets: inherit
+
+  production:
+    if: >-
+      github.repository == 'RevEngAI/plugin-ghidra' &&
+      (github.event.schedule == '17 7 * * 2' || inputs.environment == 'production')
+    uses: ./.github/workflows/e2e-run.yml
+    with:
+      environment: production
+      ref: main
+    secrets: inherit

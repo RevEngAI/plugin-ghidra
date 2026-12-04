@@ -5,6 +5,8 @@ import org.junit.Test;
 import java.net.URI;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public class ApiInfoTest {
 
@@ -39,5 +41,13 @@ public class ApiInfoTest {
 
         assertEquals(URI.create("https://api.reveng.ai"), info.hostURI());
         assertEquals(URI.create("https://portal.reveng.ai"), info.portalURI());
+    }
+
+    @Test
+    public void toString_hidesTheApiKey() {
+        var text = new ApiInfo("api.reveng.ai", "portal.reveng.ai", "secret-key").toString();
+
+        assertFalse(text, text.contains("secret-key"));
+        assertTrue(text, text.contains("https://api.reveng.ai"));
     }
 }

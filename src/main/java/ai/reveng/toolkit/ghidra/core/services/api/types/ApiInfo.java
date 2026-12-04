@@ -18,6 +18,11 @@ public record ApiInfo(
         this(URI.create(normaliseHost(hostURI)), URI.create(normaliseHost(portalURI)), apiKey);
     }
 
+    @Override
+    public String toString() {
+        return "ApiInfo[hostURI=%s, portalURI=%s, apiKey=***]".formatted(hostURI, portalURI);
+    }
+
     public static String normaliseHost(String host) {
         var normalised = host.strip().replaceAll("/+$", "");
         return normalised.isEmpty() || normalised.contains("://") ? normalised : "https://" + normalised;
