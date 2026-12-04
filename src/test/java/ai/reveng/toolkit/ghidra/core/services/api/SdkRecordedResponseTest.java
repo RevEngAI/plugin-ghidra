@@ -52,7 +52,7 @@ public class SdkRecordedResponseTest extends AbstractStubServerTest {
             Map.entry("GET /v3/analyses/" + ANALYSIS + "/functions/matches/status", "matches-status-completed.json"),
             Map.entry("GET /v3/functions/matches/status", "matches-status-running.json"),
             Map.entry("GET /v3/analyses/" + ANALYSIS + "/functions/matches", "analysis-matches.json"),
-            Map.entry("GET /v2/search/binaries", "search-binaries.json"),
+            Map.entry("GET /v3/binaries", "search-binaries.json"),
             Map.entry("GET /v3/collections", "collections.json"));
 
     private final List<String> requests = new CopyOnWriteArrayList<>();
@@ -176,7 +176,7 @@ public class SdkRecordedResponseTest extends AbstractStubServerTest {
     public void binarySearchResultsCarryAnalysisAndName() throws Exception {
         var results = api().searchBinaries("libstdc", null);
         assertEquals(1, results.size());
-        assertEquals(Integer.valueOf(948099), results.get(0).getAnalysisId());
+        assertEquals(948099L, results.get(0).getAnalysisId().longValue());
         assertEquals("libstdc++.so.6", results.get(0).getBinaryName());
     }
 
