@@ -149,6 +149,9 @@ tasks.register('e2eTest', Test) {
     testClassesDirs = sourceSets.test.output.classesDirs
     classpath = sourceSets.test.runtimeClasspath
     include e2eTests
+    testLogging {
+        exceptionFormat = 'full'
+    }
 }
 
 // Ghidra's buildExtension zips the whole project directory, excluding only build output, IDE

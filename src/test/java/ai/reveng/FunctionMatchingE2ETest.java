@@ -18,6 +18,7 @@ import ghidra.framework.plugintool.mgr.ServiceManager;
 import ghidra.program.model.listing.Function;
 import ghidra.program.model.listing.Program;
 import ghidra.program.model.symbol.SourceType;
+import ghidra.util.table.GhidraFilterTable;
 import ghidra.util.task.TaskMonitor;
 import org.junit.Test;
 
@@ -26,6 +27,7 @@ import java.awt.*;
 import java.io.File;
 import java.time.Duration;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.IntStream;
 import java.util.function.BooleanSupplier;
@@ -59,9 +61,17 @@ public class FunctionMatchingE2ETest extends RevEngMockableHeadedIntegrationTest
         var analyses = (ThreadedTableModel<AnalysisRecordBody, ?>)
                 getInstanceField("recentAnalysesTableModel", recentAnalyses);
         waitForTableModel(analyses);
-        assertTrue("The account has no complete analysis of fdupes to attach to", analyses.getRowCount() > 0);
+        var owned = runSwing(() -> analyses.getModelData().stream()
+                .filter(analysis -> Boolean.TRUE.equals(analysis.getIsOwner()))
+                .max(Comparator.comparing(AnalysisRecordBody::getCreation)));
+        assertTrue("The account owns no complete analysis of fdupes to attach to", owned.isPresent());
+        @SuppressWarnings("unchecked")
+        var analysesTable = ((GhidraFilterTable<AnalysisRecordBody>)
+                getInstanceField("recentAnalysesTable", recentAnalyses)).getTable();
+        int ownedRow = runSwing(() -> analyses.getRowIndex(owned.get()));
+        runSwing(() -> analysesTable.setRowSelectionInterval(ownedRow, ownedRow));
         pause();
-        pressButton(findButtonByText(recentAnalyses.getComponent(), "Pick most recent"));
+        pressButton(findButtonByText(recentAnalyses.getComponent(), "Pick selected"));
 
         await(() -> service.getAnalysedProgram(program).isPresent(), ANALYSIS_LOAD_TIMEOUT,
                 "Analysis results did not load into the program");
