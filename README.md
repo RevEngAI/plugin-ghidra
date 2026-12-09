@@ -21,6 +21,7 @@ and use it for Binary Code Similarity to help you Reverse Engineer stripped bina
 - [Usage](#usage)
   - [Configuration](#configuration)
   - [Analysis](#analysis)
+    - [Importing Ghidra projects](#importing-ghidra-projects)
   - [Function Matching](#function-matching)
     - [Individual function matching and renaming](#individual-function-matching-and-renaming)
     - [Batch function matching and renaming](#batch-function-matching-and-renaming)
@@ -139,6 +140,17 @@ Usually it's enough to use the default options, but you can also select a specif
 You can check the status of your request by selecting `RevEng.AI -> Analysis -> Check status` from the same menu.
 Starting an analysis also triggers a background Ghidra thread that will periodically check the status
 and pop a notification when the analysis is complete.
+
+#### Importing Ghidra projects
+
+`RevEngProjectImportScript.java` starts an analysis for every program in a project and attaches the program to it. Programs already attached are skipped, so the script can be rerun.
+
+```sh
+<ghidra>/support/analyzeHeadless <project_dir> <project_name> -process -recursive -noanalysis \
+    -scriptPath <ghidra_user_settings>/Extensions/plugin-ghidra/ghidra_scripts -postScript RevEngProjectImportScript.java
+```
+
+It reads the API key and host from `~/.reai/reai.json`, so configure the plugin first. Function boundaries come from the functions saved in each program, so run Ghidra's auto-analysis on programs before importing them, or drop `-noanalysis`. Analyses are private unless your tier only allows public ones.
 
 ### Function Matching
 

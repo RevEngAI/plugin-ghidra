@@ -187,7 +187,10 @@ public class AnalysisOptionsBuilder {
 
         request.setBinaryConfig(binaryConfig);
 
-        Msg.info(this, "Created CreateRequest: " + request);
+        int boundaryCount = request.getSymbols() != null && request.getSymbols().getFunctionBoundaries() != null
+                ? request.getSymbols().getFunctionBoundaries().size() : 0;
+        Msg.info(this, "Created analysis request for %s (sha256 %s, scope %s, %d function boundaries)."
+                .formatted(request.getFilename(), request.getSha256Hash(), request.getAnalysisScope(), boundaryCount));
 
         return request;
     }
