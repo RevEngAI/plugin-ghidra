@@ -147,6 +147,8 @@ public class FunctionMatchingE2ETest extends RevEngMockableHeadedIntegrationTest
         return !function.isThunk()
                 && function.getSymbol().getSource() != SourceType.USER_DEFINED
                 && !newName.contains(" ")
+                // Ghidra turns "::" into namespaces, so the local name would differ from the match.
+                && !newName.contains("::")
                 && !newName.equals(function.getName());
     }
 
