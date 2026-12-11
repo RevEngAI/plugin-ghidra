@@ -540,8 +540,8 @@ public class FunctionLevelFunctionMatchingDialogTest extends RevEngMockableHeade
 
         var mockApi = new MultiMatchMockApi() {
             @Override
-            public GetMatchesOutputBody getFunctionsMatches(List<Long> functionIds) {
-                var response = super.getFunctionsMatches(functionIds);
+            public GetMatchesOutputBody getFunctionsMatches(String matchID, List<Long> functionIds) {
+                var response = super.getFunctionsMatches(matchID, functionIds);
                 var matches = response.getMatches().get(0).getMatchedFunctions();
                 matches.get(0).setConfidence(0.0);
                 matches.get(2).setConfidence(null);
@@ -794,7 +794,7 @@ public class FunctionLevelFunctionMatchingDialogTest extends RevEngMockableHeade
      */
     static class MultiMatchMockApi extends FunctionMatchingMockApi {
         @Override
-        public GetMatchesOutputBody getFunctionsMatches(List<Long> functionIds) {
+        public GetMatchesOutputBody getFunctionsMatches(String matchID, List<Long> functionIds) {
             var response = new GetMatchesOutputBody();
             response.setStatus(GetMatchesOutputBody.StatusEnum.COMPLETED);
 
@@ -850,7 +850,7 @@ public class FunctionLevelFunctionMatchingDialogTest extends RevEngMockableHeade
             }
 
             @Override
-            public GetMatchesStatusOutputBody getFunctionsMatchingStatus(List<Long> functionIds) {
+            public GetMatchesStatusOutputBody getFunctionsMatchingStatus(String matchID, List<Long> functionIds) {
                 statusPolls.incrementAndGet();
                 var response = new GetMatchesStatusOutputBody();
                 response.setStatus(GetMatchesStatusOutputBody.StatusEnum.fromValue("CANCELLED"));
@@ -885,6 +885,94 @@ public class FunctionLevelFunctionMatchingDialogTest extends RevEngMockableHeade
 
         close(foundDialog);
         waitForSwing();
+    }
+
+    @Test
+    public void testResultsAreReadFromTheRunThatWasStarted() throws Exception {
+        var tool = env.getTool();
+        var mockApi = new OtherRunIsLatestMockApi();
+        var service = addMockedService(tool, mockApi);
+        env.addPlugin(BinarySimilarityPlugin.class);
+
+        var builder = newX64Program("test_binary");
+        var testFunction = builder.createEmptyFunction("test_function", "0x1000", 50, Undefined.getUndefinedDataType(4));
+        var analysedProgram = service.analyse(builder.getProgram(), null, TaskMonitor.DUMMY);
+        env.showTool(analysedProgram.program());
+        waitForSwing();
+
+        FunctionLevelFunctionMatchingDialog dialog = runSwing(() ->
+                new FunctionLevelFunctionMatchingDialog(tool, analysedProgram, basicInfo(service, analysedProgram), testFunction)
+        );
+        runSwing(() -> DockingWindowManager.showDialog(null, dialog), false);
+        var foundDialog = waitForDialogComponent(FunctionLevelFunctionMatchingDialog.class);
+        waitForMatchingIdle(foundDialog);
+
+        JTable resultsTable = (JTable) getInstanceField("resultsTable", foundDialog);
+        assertEquals("similar_function", runSwing(() -> resultsTable.getValueAt(0, 0)));
+        assertEquals(List.of(), mockApi.readsOfOtherRuns);
+
+        close(foundDialog);
+        waitForSwing();
+    }
+
+    /// Like the API, answers a read without the started run's match_id with the latest run, here another one.
+    static class OtherRunIsLatestMockApi extends FunctionMatchingMockApi {
+        static final String STARTED_RUN = "started-run";
+        final List<String> readsOfOtherRuns = new CopyOnWriteArrayList<>();
+
+        @Override
+        public StartMatchingOutputBody startFunctionsMatching(StartMatchingForFunctionsInputBody request) {
+            var response = super.startFunctionsMatching(request);
+            response.setMatchId(STARTED_RUN);
+            return response;
+        }
+
+        @Override
+        public StartMatchingOutputBody startAnalysisFunctionMatching(TypedApiInterface.AnalysisID analysisID,
+                                                                     StartMatchingForAnalysisInputBody request) {
+            var response = new StartMatchingOutputBody();
+            response.setStatus(StartMatchingOutputBody.StatusEnum.COMPLETED);
+            response.setMatchId(STARTED_RUN);
+            return response;
+        }
+
+        @Override
+        public GetMatchesStatusOutputBody getFunctionsMatchingStatus(String matchID, List<Long> functionIds) {
+            recordRead(matchID);
+            return super.getFunctionsMatchingStatus(matchID, functionIds);
+        }
+
+        @Override
+        public GetMatchesOutputBody getFunctionsMatches(String matchID, List<Long> functionIds) {
+            recordRead(matchID);
+            return fromRun(matchID, super.getFunctionsMatches(matchID, functionIds));
+        }
+
+        @Override
+        public GetMatchesStatusOutputBody getAnalysisFunctionMatchingStatus(TypedApiInterface.AnalysisID analysisID,
+                                                                            String matchID) {
+            recordRead(matchID);
+            return super.getFunctionsMatchingStatus(matchID, List.of());
+        }
+
+        @Override
+        public GetMatchesOutputBody getAnalysisFunctionMatches(TypedApiInterface.AnalysisID analysisID, String matchID) {
+            recordRead(matchID);
+            return fromRun(matchID, super.getFunctionsMatches(matchID, List.of()));
+        }
+
+        private void recordRead(String matchID) {
+            if (!STARTED_RUN.equals(matchID)) {
+                readsOfOtherRuns.add(String.valueOf(matchID));
+            }
+        }
+
+        private static GetMatchesOutputBody fromRun(String matchID, GetMatchesOutputBody response) {
+            if (!STARTED_RUN.equals(matchID)) {
+                response.getMatches().get(0).getMatchedFunctions().get(0).setFunctionName("other_runs_match");
+            }
+            return response;
+        }
     }
 
     private void waitForMatchingIdle(FunctionLevelFunctionMatchingDialog dialog) {
@@ -983,7 +1071,7 @@ public class FunctionLevelFunctionMatchingDialogTest extends RevEngMockableHeade
         }
 
         @Override
-        public GetMatchesStatusOutputBody getFunctionsMatchingStatus(List<Long> functionIds) {
+        public GetMatchesStatusOutputBody getFunctionsMatchingStatus(String matchID, List<Long> functionIds) {
             var response = new GetMatchesStatusOutputBody();
             response.setStatus(GetMatchesStatusOutputBody.StatusEnum.RUNNING);
             response.setStep("Searching for similar functions");
@@ -1124,14 +1212,14 @@ public class FunctionLevelFunctionMatchingDialogTest extends RevEngMockableHeade
         }
 
         @Override
-        public GetMatchesStatusOutputBody getFunctionsMatchingStatus(List<Long> functionIds) {
+        public GetMatchesStatusOutputBody getFunctionsMatchingStatus(String matchID, List<Long> functionIds) {
             var response = new GetMatchesStatusOutputBody();
             response.setStatus(GetMatchesStatusOutputBody.StatusEnum.COMPLETED);
             return response;
         }
 
         @Override
-        public GetMatchesOutputBody getFunctionsMatches(List<Long> functionIds) {
+        public GetMatchesOutputBody getFunctionsMatches(String matchID, List<Long> functionIds) {
             var response = new GetMatchesOutputBody();
             response.setStatus(GetMatchesOutputBody.StatusEnum.COMPLETED);
 

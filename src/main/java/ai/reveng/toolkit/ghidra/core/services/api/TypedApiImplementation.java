@@ -704,13 +704,13 @@ public class TypedApiImplementation implements TypedApiInterface {
     }
 
     @Override
-    public GetMatchesStatusOutputBody getAnalysisFunctionMatchingStatus(AnalysisID analysisID) throws ApiException {
-        return this.analysisCoreApi.getAnalysisFunctionMatchingStatus((long) analysisID.id(), null);
+    public GetMatchesStatusOutputBody getAnalysisFunctionMatchingStatus(AnalysisID analysisID, String matchID) throws ApiException {
+        return this.analysisCoreApi.getAnalysisFunctionMatchingStatus((long) analysisID.id(), matchID);
     }
 
     @Override
-    public GetMatchesOutputBody getAnalysisFunctionMatches(AnalysisID analysisID) throws ApiException {
-        return this.analysisCoreApi.getAnalysisFunctionMatches((long) analysisID.id(), null);
+    public GetMatchesOutputBody getAnalysisFunctionMatches(AnalysisID analysisID, String matchID) throws ApiException {
+        return this.analysisCoreApi.getAnalysisFunctionMatches((long) analysisID.id(), matchID);
     }
 
     @Override
@@ -719,13 +719,13 @@ public class TypedApiImplementation implements TypedApiInterface {
     }
 
     @Override
-    public GetMatchesStatusOutputBody getFunctionsMatchingStatus(List<Long> functionIds) throws ApiException {
-        return this.functionsCoreApi.getFunctionsMatchingStatus(null, functionIds);
+    public GetMatchesStatusOutputBody getFunctionsMatchingStatus(String matchID, List<Long> functionIds) throws ApiException {
+        return this.functionsCoreApi.getFunctionsMatchingStatus(matchID, functionIds);
     }
 
     @Override
-    public GetMatchesOutputBody getFunctionsMatches(List<Long> functionIds) throws ApiException {
-        return this.functionsCoreApi.getFunctionsMatches(null, functionIds);
+    public GetMatchesOutputBody getFunctionsMatches(String matchID, List<Long> functionIds) throws ApiException {
+        return this.functionsCoreApi.getFunctionsMatches(matchID, functionIds);
     }
 
     @Override
