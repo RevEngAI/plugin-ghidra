@@ -28,6 +28,7 @@ public class FunctionLevelFunctionMatchingDialog extends AbstractFunctionMatchin
     }
 
     private List<Long> matchingFunctionIds;
+    private String matchID;
 
     @Override
     protected void dialogShown() {
@@ -49,6 +50,7 @@ public class FunctionLevelFunctionMatchingDialog extends AbstractFunctionMatchin
         request.setFilters(buildMatchFilters());
 
         var response = revengService.startFunctionsMatching(request);
+        matchID = response.getMatchId();
         return new MatchingProgress(
                 response.getStatus() == null ? null : response.getStatus().getValue(),
                 response.getStep(), response.getStepIndex(), response.getStepsTotal(),
@@ -57,7 +59,7 @@ public class FunctionLevelFunctionMatchingDialog extends AbstractFunctionMatchin
 
     @Override
     protected MatchingProgress pollMatchingStatus() throws ApiException {
-        var response = revengService.getFunctionsMatchingStatus(matchingFunctionIds);
+        var response = revengService.getFunctionsMatchingStatus(matchID, matchingFunctionIds);
         return new MatchingProgress(
                 response.getStatus() == null ? null : response.getStatus().getValue(),
                 response.getStep(), response.getStepIndex(), response.getStepsTotal(),
@@ -66,7 +68,7 @@ public class FunctionLevelFunctionMatchingDialog extends AbstractFunctionMatchin
 
     @Override
     protected List<MatchedFunctionResult> fetchMatches() throws ApiException {
-        return flattenMatches(revengService.getFunctionsMatches(matchingFunctionIds).getMatches());
+        return flattenMatches(revengService.getFunctionsMatches(matchID, matchingFunctionIds).getMatches());
     }
 
     @Override
