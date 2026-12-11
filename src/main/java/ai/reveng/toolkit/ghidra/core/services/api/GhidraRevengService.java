@@ -1830,24 +1830,24 @@ public class GhidraRevengService {
         return api.startAnalysisFunctionMatching(analysisID, request);
     }
 
-    public GetMatchesStatusOutputBody getAnalysisFunctionMatchingStatus(TypedApiInterface.AnalysisID analysisID) throws ApiException {
-        return api.getAnalysisFunctionMatchingStatus(analysisID);
+    public GetMatchesStatusOutputBody getAnalysisFunctionMatchingStatus(TypedApiInterface.AnalysisID analysisID, String matchID) throws ApiException {
+        return api.getAnalysisFunctionMatchingStatus(analysisID, matchID);
     }
 
-    public GetMatchesOutputBody getAnalysisFunctionMatches(TypedApiInterface.AnalysisID analysisID) throws ApiException {
-        return api.getAnalysisFunctionMatches(analysisID);
+    public GetMatchesOutputBody getAnalysisFunctionMatches(TypedApiInterface.AnalysisID analysisID, String matchID) throws ApiException {
+        return api.getAnalysisFunctionMatches(analysisID, matchID);
     }
 
     public StartMatchingOutputBody startFunctionsMatching(StartMatchingForFunctionsInputBody request) throws ApiException {
         return api.startFunctionsMatching(request);
     }
 
-    public GetMatchesStatusOutputBody getFunctionsMatchingStatus(List<Long> functionIds) throws ApiException {
-        return api.getFunctionsMatchingStatus(functionIds);
+    public GetMatchesStatusOutputBody getFunctionsMatchingStatus(String matchID, List<Long> functionIds) throws ApiException {
+        return api.getFunctionsMatchingStatus(matchID, functionIds);
     }
 
-    public GetMatchesOutputBody getFunctionsMatches(List<Long> functionIds) throws ApiException {
-        return api.getFunctionsMatches(functionIds);
+    public GetMatchesOutputBody getFunctionsMatches(String matchID, List<Long> functionIds) throws ApiException {
+        return api.getFunctionsMatches(matchID, functionIds);
     }
 
     /// Old Helper Datatype that encapsulates a Ghidra program with a binary ID and analysis ID
