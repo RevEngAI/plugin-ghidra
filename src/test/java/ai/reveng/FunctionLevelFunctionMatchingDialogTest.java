@@ -293,6 +293,51 @@ public class FunctionLevelFunctionMatchingDialogTest extends RevEngMockableHeade
     }
 
     @Test
+    public void testResultsPerFunctionIsSentAndCappedAtTheApiLimit() throws Exception {
+        var tool = env.getTool();
+
+        var mockApi = new FunctionMatchingMockApi();
+        var service = addMockedService(tool, mockApi);
+
+        env.addPlugin(BinarySimilarityPlugin.class);
+
+        var builder = newX64Program("test_binary");
+        var testFunction = builder.createEmptyFunction("test_function", "0x1000", 50, Undefined.getUndefinedDataType(4));
+
+        var analysedProgram = service.analyse(builder.getProgram(), null, TaskMonitor.DUMMY);
+        env.showTool(analysedProgram.program());
+        waitForSwing();
+
+        FunctionLevelFunctionMatchingDialog dialog = runSwing(() ->
+            new FunctionLevelFunctionMatchingDialog(tool, analysedProgram, basicInfo(service, analysedProgram), testFunction)
+        );
+
+        runSwing(() -> DockingWindowManager.showDialog(null, dialog), false);
+        var foundDialog = waitForDialogComponent(FunctionLevelFunctionMatchingDialog.class);
+
+        waitForCondition(() -> mockApi.lastMatchingRequest != null, "Matching should start when the dialog opens");
+        assertEquals(Long.valueOf(5), mockApi.lastMatchingRequest.getResultsPerFunction());
+        waitForTasks();
+
+        JSpinner resultsSpinner = (JSpinner) getInstanceField("resultsPerFunctionSpinner", foundDialog);
+        var model = (SpinnerNumberModel) resultsSpinner.getModel();
+        assertEquals(1, model.getMinimum());
+        assertEquals(30, model.getMaximum());
+
+        runSwing(() -> resultsSpinner.setValue(12));
+        waitForMatchingIdle(foundDialog);
+        var firstRequest = mockApi.lastMatchingRequest;
+        pressButton(findButtonByText(foundDialog.getComponent(), "Match Functions"));
+        waitForCondition(() -> mockApi.lastMatchingRequest != firstRequest, "Pressing Match Functions should start a new match");
+        waitForTasks();
+
+        assertEquals(Long.valueOf(12), mockApi.lastMatchingRequest.getResultsPerFunction());
+
+        close(foundDialog);
+        waitForSwing();
+    }
+
+    @Test
     public void testDebugSymbolTogglesAreSentAsMatchFilters() throws Exception {
         var tool = env.getTool();
 

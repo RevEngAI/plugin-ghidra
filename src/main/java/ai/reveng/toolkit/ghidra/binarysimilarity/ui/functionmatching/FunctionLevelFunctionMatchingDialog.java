@@ -13,7 +13,12 @@ import java.awt.*;
 import java.util.List;
 
 public class FunctionLevelFunctionMatchingDialog extends AbstractFunctionMatchingDialog {
+    private static final int DEFAULT_RESULTS_PER_FUNCTION = 5;
+    private static final int MAX_RESULTS_PER_FUNCTION = 30;
+
     private final Function function;
+    // No initializer: the superclass constructor builds the filter panel, and an initializer would then reset it
+    private JSpinner resultsPerFunctionSpinner;
 
     public FunctionLevelFunctionMatchingDialog(PluginTool tool, GhidraRevengService.AnalysedProgram programWithBinaryID,
                                                AnalysisBasicInfoOutputBody analysisBasicInfo, Function function) {
@@ -40,7 +45,7 @@ public class FunctionLevelFunctionMatchingDialog extends AbstractFunctionMatchin
         var request = new StartMatchingForFunctionsInputBody();
         request.setFunctionIds(matchingFunctionIds);
         request.setMinSimilarity((double) getThreshold());
-        request.setResultsPerFunction(5L);
+        request.setResultsPerFunction(((Number) resultsPerFunctionSpinner.getValue()).longValue());
         request.setFilters(buildMatchFilters());
 
         var response = revengService.startFunctionsMatching(request);
@@ -124,6 +129,20 @@ public class FunctionLevelFunctionMatchingDialog extends AbstractFunctionMatchin
         return result.functionMatch().nearest_neighbor_function_name().toLowerCase().contains(filterText) ||
                result.functionMatch().nearest_neighbor_sha_256_hash().sha256().toLowerCase().contains(filterText) ||
                result.functionMatch().nearest_neighbor_binary_name().toLowerCase().contains(filterText);
+    }
+
+    @Override
+    protected JPanel createFilterPanel() {
+        JPanel filterPanel = super.createFilterPanel();
+
+        resultsPerFunctionSpinner = new JSpinner(
+                new SpinnerNumberModel(DEFAULT_RESULTS_PER_FUNCTION, 1, MAX_RESULTS_PER_FUNCTION, 1));
+        JPanel spinnerPanel = new JPanel(new FlowLayout(FlowLayout.LEFT, 0, 0));
+        spinnerPanel.add(resultsPerFunctionSpinner);
+
+        filterPanel.add(Box.createVerticalStrut(12));
+        filterPanel.add(createFilterRow(createField("Results", spinnerPanel), new JPanel()));
+        return filterPanel;
     }
 
     @Override
