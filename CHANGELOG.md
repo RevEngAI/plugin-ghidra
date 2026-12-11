@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.4.1](https://github.com/RevEngAI/plugin-ghidra/compare/v1.4.0...v1.4.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **ENG-5039:** read function matches from the run the plugin started ([bd2eadf](https://github.com/RevEngAI/plugin-ghidra/commit/bd2eadfadc59465b40f88f8266a8f76cac8f4495))
+* **ENG-5039:** read function matches from the run the plugin started ([f2d4736](https://github.com/RevEngAI/plugin-ghidra/commit/f2d4736bd9f28743936f543177e964ab9f4b4d54))
+* **ENG-5039:** skip namespaced match names in the e2e rename ([e217ff8](https://github.com/RevEngAI/plugin-ghidra/commit/e217ff8aec598ae013eee29202b7ab37738aff0e))
+* **ENG-5039:** skip namespaced match names in the e2e rename ([9165074](https://github.com/RevEngAI/plugin-ghidra/commit/9165074f48840add0d0a6bfd9d27ff0778ec7215))
+
 ## [1.4.0](https://github.com/RevEngAI/plugin-ghidra/compare/v1.3.2...v1.4.0) (2026-12-11)
 
 
