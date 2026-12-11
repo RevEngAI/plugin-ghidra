@@ -1,5 +1,24 @@
 # Changelog
 
+## [1.4.0](https://github.com/RevEngAI/plugin-ghidra/compare/v1.3.2...v1.4.0) (2026-12-11)
+
+
+### Features
+
+* **ENG-4884:** add headless Ghidra project import script ([#292](https://github.com/RevEngAI/plugin-ghidra/issues/292)) ([6db4d5b](https://github.com/RevEngAI/plugin-ghidra/commit/6db4d5ba1deb2ced097f099e9c25eab7bbd76abf))
+* **ENG-5036:** make results per function configurable in function matching ([#283](https://github.com/RevEngAI/plugin-ghidra/issues/283)) ([1cddb1b](https://github.com/RevEngAI/plugin-ghidra/commit/1cddb1b398d40520de18abdf8034398a40dc5a10))
+
+
+### Bug Fixes
+
+* **ENG-5039:** attach e2e tests to an analysis the API key owns ([286448f](https://github.com/RevEngAI/plugin-ghidra/commit/286448f7e5e2c807c26c1b642be35494aaf9e2ec))
+* **ENG-5039:** attach e2e tests to an analysis the API key owns ([9338543](https://github.com/RevEngAI/plugin-ghidra/commit/9338543501f3bec18f09c54de611bef652a2a85b))
+* **ENG-5039:** attach e2e tests to an analysis the API key owns ([#290](https://github.com/RevEngAI/plugin-ghidra/issues/290)) ([ea742e4](https://github.com/RevEngAI/plugin-ghidra/commit/ea742e48a692b09d9632a358aca6c23c7a206d6f))
+* **ENG-5039:** post e2e alerts with the engineering Slack webhook ([5f9c89c](https://github.com/RevEngAI/plugin-ghidra/commit/5f9c89c0d520335d8a824b85aba3aebd9f116c6c))
+* **ENG-5039:** post e2e alerts with the product alerts Slack webhook ([ca5391f](https://github.com/RevEngAI/plugin-ghidra/commit/ca5391fbed706732cb33dd7eba699d7353b9191d))
+* **ENG-5039:** post e2e alerts with the product alerts Slack webhook ([a7802db](https://github.com/RevEngAI/plugin-ghidra/commit/a7802dbb12b5963887e9f9a81a4ccd83da4c977a))
+* **ENG-5039:** post e2e alerts with the product alerts Slack webhook ([#287](https://github.com/RevEngAI/plugin-ghidra/issues/287)) ([bfad901](https://github.com/RevEngAI/plugin-ghidra/commit/bfad901bfb00096cfc515f3c9636bc9d0d24bf66))
+
 ## [1.3.2](https://github.com/RevEngAI/plugin-ghidra/compare/v1.3.1...v1.3.2) (2026-12-03)
 
 
