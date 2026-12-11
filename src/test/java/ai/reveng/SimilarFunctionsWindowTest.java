@@ -167,6 +167,47 @@ public class SimilarFunctionsWindowTest extends RevEngMockableHeadedIntegrationT
                 mockApi.assemblyCallCount > 0);
     }
 
+    @Test
+    public void testMatchesAreReadFromTheRunThatWasStarted() throws Exception {
+        var tool = env.getTool();
+        var readMatchIDs = new java.util.concurrent.CopyOnWriteArrayList<String>();
+        var mockApi = new SimilarFunctionsMockAPI() {
+            @Override
+            public StartMatchingOutputBody startFunctionsMatching(StartMatchingForFunctionsInputBody request) throws ApiException {
+                var response = super.startFunctionsMatching(request);
+                response.setMatchId("started-run");
+                return response;
+            }
+
+            @Override
+            public GetMatchesStatusOutputBody getFunctionsMatchingStatus(String matchID, List<Long> functionIds) throws ApiException {
+                readMatchIDs.add(String.valueOf(matchID));
+                return super.getFunctionsMatchingStatus(matchID, functionIds);
+            }
+
+            @Override
+            public GetMatchesOutputBody getFunctionsMatches(String matchID, List<Long> functionIds) throws ApiException {
+                readMatchIDs.add(String.valueOf(matchID));
+                return super.getFunctionsMatches(matchID, functionIds);
+            }
+        };
+        var service = addMockedService(tool, mockApi);
+        env.addPlugin(BinarySimilarityPlugin.class);
+
+        var builder = newX64Program();
+        var func = builder.createEmptyFunction(null, "0x1000", 10, Undefined.getUndefinedDataType(4));
+        var programWithID = service.analyse(builder.getProgram(), null, TaskMonitor.DUMMY);
+        env.showTool(programWithID.program());
+
+        getComponentProvider(SimilarFunctionsWindow.class).setVisible(true);
+        goTo(tool, programWithID.program(), func.getEntryPoint());
+        waitForTasks();
+        waitForSwing();
+
+        assertFalse(readMatchIDs.isEmpty());
+        assertEquals(List.of(), readMatchIDs.stream().filter(id -> !id.equals("started-run")).toList());
+    }
+
     /**
      * Mock API that provides function matching and assembly responses
      */
@@ -220,14 +261,14 @@ public class SimilarFunctionsWindowTest extends RevEngMockableHeadedIntegrationT
         }
 
         @Override
-        public GetMatchesStatusOutputBody getFunctionsMatchingStatus(List<Long> functionIds) throws ApiException {
+        public GetMatchesStatusOutputBody getFunctionsMatchingStatus(String matchID, List<Long> functionIds) throws ApiException {
             var response = new GetMatchesStatusOutputBody();
             response.setStatus(GetMatchesStatusOutputBody.StatusEnum.COMPLETED);
             return response;
         }
 
         @Override
-        public GetMatchesOutputBody getFunctionsMatches(List<Long> functionIds) throws ApiException {
+        public GetMatchesOutputBody getFunctionsMatches(String matchID, List<Long> functionIds) throws ApiException {
             var response = new GetMatchesOutputBody();
             response.setStatus(GetMatchesOutputBody.StatusEnum.COMPLETED);
 

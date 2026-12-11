@@ -12,6 +12,7 @@ import javax.swing.*;
 import java.awt.*;
 
 public class BinaryLevelFunctionMatchingDialog extends AbstractFunctionMatchingDialog {
+    private String matchID;
 
     public BinaryLevelFunctionMatchingDialog(PluginTool tool, GhidraRevengService.AnalysedProgram programWithBinaryID,
                                              AnalysisBasicInfoOutputBody analysisBasicInfo) {
@@ -27,6 +28,7 @@ public class BinaryLevelFunctionMatchingDialog extends AbstractFunctionMatchingD
         request.setFilters(buildMatchFilters());
 
         var response = revengService.startAnalysisFunctionMatching(analyzedProgram.analysisID(), request);
+        matchID = response.getMatchId();
         return new MatchingProgress(
                 response.getStatus() == null ? null : response.getStatus().getValue(),
                 response.getStep(), response.getStepIndex(), response.getStepsTotal(),
@@ -35,7 +37,7 @@ public class BinaryLevelFunctionMatchingDialog extends AbstractFunctionMatchingD
 
     @Override
     protected MatchingProgress pollMatchingStatus() throws ApiException {
-        var response = revengService.getAnalysisFunctionMatchingStatus(analyzedProgram.analysisID());
+        var response = revengService.getAnalysisFunctionMatchingStatus(analyzedProgram.analysisID(), matchID);
         return new MatchingProgress(
                 response.getStatus() == null ? null : response.getStatus().getValue(),
                 response.getStep(), response.getStepIndex(), response.getStepsTotal(),
@@ -44,7 +46,7 @@ public class BinaryLevelFunctionMatchingDialog extends AbstractFunctionMatchingD
 
     @Override
     protected java.util.List<MatchedFunctionResult> fetchMatches() throws ApiException {
-        return flattenMatches(revengService.getAnalysisFunctionMatches(analyzedProgram.analysisID()).getMatches());
+        return flattenMatches(revengService.getAnalysisFunctionMatches(analyzedProgram.analysisID(), matchID).getMatches());
     }
 
     @Override

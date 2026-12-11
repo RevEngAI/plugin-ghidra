@@ -141,11 +141,11 @@ public class SdkRecordedResponseTest extends AbstractStubServerTest {
     @Test
     public void matchingStatusBodiesDeserialise() throws Exception {
         var api = api();
-        GetMatchesStatusOutputBody completed = api.getAnalysisFunctionMatchingStatus(new TypedApiInterface.AnalysisID(ANALYSIS));
+        GetMatchesStatusOutputBody completed = api.getAnalysisFunctionMatchingStatus(new TypedApiInterface.AnalysisID(ANALYSIS), null);
         assertEquals(GetMatchesStatusOutputBody.StatusEnum.COMPLETED, completed.getStatus());
         assertTrue(completed.getMessages().isEmpty());
 
-        GetMatchesStatusOutputBody running = api.getFunctionsMatchingStatus(List.of(1109480836L));
+        GetMatchesStatusOutputBody running = api.getFunctionsMatchingStatus(null, List.of(1109480836L));
         assertEquals(GetMatchesStatusOutputBody.StatusEnum.RUNNING, running.getStatus());
         assertEquals("matching", running.getStep());
         assertEquals(Long.valueOf(1), running.getStepIndex());
@@ -155,7 +155,7 @@ public class SdkRecordedResponseTest extends AbstractStubServerTest {
 
     @Test
     public void matchedFunctionsCarryNameBinaryAndHash() throws Exception {
-        var body = api().getAnalysisFunctionMatches(new TypedApiInterface.AnalysisID(ANALYSIS));
+        var body = api().getAnalysisFunctionMatches(new TypedApiInterface.AnalysisID(ANALYSIS), null);
         var match = body.getMatches().get(0);
         var origin = new TypedApiInterface.FunctionID(match.getFunctionId());
         FunctionMatch best = FunctionMatch.fromMatchedFunctionAPIType(match.getMatchedFunctions().get(0), origin);

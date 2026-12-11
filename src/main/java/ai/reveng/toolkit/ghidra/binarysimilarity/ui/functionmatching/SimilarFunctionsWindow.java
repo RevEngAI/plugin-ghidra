@@ -466,10 +466,10 @@ public class SimilarFunctionsWindow extends ComponentProviderAdapter {
                 request.setResultsPerFunction(25L);
 
                 monitor.setMessage("Fetching matches from RevEng.AI...");
-                service.startFunctionsMatching(request);
+                var matchID = service.startFunctionsMatching(request).getMatchId();
 
                 var polled = new StatusPoller<GetMatchesStatusOutputBody>(POLL_INTERVAL, MAX_POLL_INTERVAL, MAX_MATCHING_WAIT).poll(
-                        () -> service.getFunctionsMatchingStatus(functionIds),
+                        () -> service.getFunctionsMatchingStatus(matchID, functionIds),
                         statusResponse -> AbstractFunctionMatchingDialog.classifyMatchingStatus(
                                 statusResponse.getStatus() == null ? null : statusResponse.getStatus().getValue()),
                         monitor::isCancelled);
@@ -491,7 +491,7 @@ public class SimilarFunctionsWindow extends ComponentProviderAdapter {
                     }
                 }
 
-                GetMatchesOutputBody response = service.getFunctionsMatches(functionIds);
+                GetMatchesOutputBody response = service.getFunctionsMatches(matchID, functionIds);
 
                 // Process results
                 List<GhidraFunctionMatch> matches = new ArrayList<>();

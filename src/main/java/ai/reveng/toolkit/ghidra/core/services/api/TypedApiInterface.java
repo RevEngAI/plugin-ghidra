@@ -229,11 +229,11 @@ public interface TypedApiInterface {
         throw new UnsupportedOperationException("startAnalysisFunctionMatching not implemented yet");
     }
 
-    default GetMatchesStatusOutputBody getAnalysisFunctionMatchingStatus(AnalysisID analysisID) throws ApiException {
+    default GetMatchesStatusOutputBody getAnalysisFunctionMatchingStatus(AnalysisID analysisID, String matchID) throws ApiException {
         throw new UnsupportedOperationException("getAnalysisFunctionMatchingStatus not implemented yet");
     }
 
-    default GetMatchesOutputBody getAnalysisFunctionMatches(AnalysisID analysisID) throws ApiException {
+    default GetMatchesOutputBody getAnalysisFunctionMatches(AnalysisID analysisID, String matchID) throws ApiException {
         throw new UnsupportedOperationException("getAnalysisFunctionMatches not implemented yet");
     }
 
@@ -241,11 +241,11 @@ public interface TypedApiInterface {
         throw new UnsupportedOperationException("startFunctionsMatching not implemented yet");
     }
 
-    default GetMatchesStatusOutputBody getFunctionsMatchingStatus(List<Long> functionIds) throws ApiException {
+    default GetMatchesStatusOutputBody getFunctionsMatchingStatus(String matchID, List<Long> functionIds) throws ApiException {
         throw new UnsupportedOperationException("getFunctionsMatchingStatus not implemented yet");
     }
 
-    default GetMatchesOutputBody getFunctionsMatches(List<Long> functionIds) throws ApiException {
+    default GetMatchesOutputBody getFunctionsMatches(String matchID, List<Long> functionIds) throws ApiException {
         throw new UnsupportedOperationException("getFunctionsMatches not implemented yet");
     }
 
