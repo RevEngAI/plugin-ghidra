@@ -673,7 +673,7 @@ public class TypedApiImplementation implements TypedApiInterface {
 
     @Override
     public List<BinarySearchResultBody> searchBinaries(String partialBinaryName, String modelName) throws ApiException {
-        return this.binariesApi.v3SearchBinaries(partialBinaryName, null, null, modelName, null, null, null, 10L, 0L).getResults();
+        return this.binariesApi.v3SearchBinaries(partialBinaryName, null, null, null, modelName, null, null, null, 10L, 0L).getResults();
     }
 
     @Override
