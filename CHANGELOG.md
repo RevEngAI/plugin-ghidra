@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.6.0](https://github.com/RevEngAI/plugin-ghidra/compare/v1.5.0...v1.6.0) (2026-12-29)
+
+
+### Features
+
+* latest release ([453d802](https://github.com/RevEngAI/plugin-ghidra/commit/453d8029f00edada5f87e765e990ab426bd62425))
+
 ## [1.5.0](https://github.com/RevEngAI/plugin-ghidra/compare/v1.4.1...v1.5.0) (2026-12-14)
 
 
